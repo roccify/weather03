@@ -1,0 +1,755 @@
+---
+import { cities, regions } from '../data/cities';
+---
+
+<div class="dashboard">
+  <div class="controls">
+    <div class="search-wrapper">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="11" cy="11" r="8"/>
+        <path d="m21 21-4.35-4.35"/>
+      </svg>
+      <input 
+        type="text" 
+        id="search" 
+        placeholder="Search cities..." 
+        class="search-input"
+      />
+    </div>
+    
+    <div class="region-filters" id="regionFilters">
+      {regions.map((region, i) => (
+        <button 
+          class={`region-btn ${i === 0 ? 'active' : ''}`}
+          data-region={region.id}
+        >
+          <span class="region-emoji">{region.emoji}</span>
+          <span class="region-label">{region.label}</span>
+        </button>
+      ))}
+    </div>
+    
+    <button id="refreshBtn" class="refresh-btn">
+      <svg class="refresh-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/>
+        <path d="M21 3v5h-5"/>
+      </svg>
+      <span>Refresh</span>
+    </button>
+  </div>
+
+  <div class="cities-grid" id="citiesGrid">
+    {cities.map((city, i) => (
+      <div 
+        class="city-card" 
+        data-key={city.key}
+        data-region={city.region}
+        data-usa={city.usa}
+        data-city={city.city.toLowerCase()}
+        data-lat={city.lat}
+        data-lon={city.lon}
+        style={`animation-delay: ${i * 20}ms`}
+      >
+        <div class="city-header">
+          <div class="city-name-row">
+            <span class="city-icon">🌡️</span>
+            <span class="city-name">{city.city}</span>
+          </div>
+          <div class="city-meta">
+            <span class="city-icao">{city.icao}</span>
+            <span class="city-time">--:--</span>
+          </div>
+        </div>
+        
+        <div class="city-temps">
+          <div class="temp-current">
+            <span class="temp-value">--°</span>
+            <span class="temp-unit">C</span>
+          </div>
+          <div class="temp-alt"></div>
+          <div class="temp-range">
+            <span class="temp-high">H: --°</span>
+            <span class="temp-low">L: --°</span>
+          </div>
+        </div>
+
+        <div class="city-condition">Loading...</div>
+        
+        <div class="city-details">
+          <div class="detail-row">
+            <span class="detail" title="Feels like">🌡️ --°</span>
+            <span class="detail" title="Humidity">💧 --%</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail" title="Wind">💨 -- km/h</span>
+            <span class="detail" title="Wind direction">🧭 --</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail" title="Gusts">🌬️ -- km/h</span>
+            <span class="detail" title="Visibility">👁️ -- km</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail" title="Precipitation">🌧️ -- mm</span>
+            <span class="detail" title="Cloud cover">☁️ --%</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail" title="Pressure">🔽 -- hPa</span>
+            <span class="detail" title="UV Index">🌅 --</span>
+          </div>
+        </div>
+      </div>
+    ))}
+  </div>
+</div>
+
+<style>
+  .dashboard {
+    max-width: 1600px;
+    margin: 0 auto;
+    padding: 1.5rem;
+  }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 2rem;
+    align-items: center;
+  }
+
+  .search-wrapper {
+    position: relative;
+    flex: 1;
+    min-width: 250px;
+    max-width: 400px;
+  }
+
+  .search-icon {
+    position: absolute;
+    left: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 18px;
+    height: 18px;
+    color: var(--color-text-dim);
+    pointer-events: none;
+  }
+
+  .search-input {
+    width: 100%;
+    padding: 0.875rem 1rem 0.875rem 2.75rem;
+    background: var(--color-bg-card);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    color: var(--color-text);
+    font-size: 0.95rem;
+    transition: all 0.2s ease;
+  }
+
+  .search-input::placeholder {
+    color: var(--color-text-dim);
+  }
+
+  .search-input:focus {
+    border-color: var(--color-accent);
+    box-shadow: 0 0 0 3px var(--color-accent-dim);
+  }
+
+  .region-filters {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .region-btn {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.625rem 1rem;
+    background: var(--color-bg-card);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    color: var(--color-text-muted);
+    font-size: 0.85rem;
+    transition: all 0.2s ease;
+  }
+
+  .region-btn:hover {
+    border-color: var(--color-border-hover);
+    color: var(--color-text);
+  }
+
+  .region-btn.active {
+    background: var(--color-accent-dim);
+    border-color: rgba(0, 255, 136, 0.3);
+    color: var(--color-accent);
+  }
+
+  .region-emoji {
+    font-size: 1rem;
+  }
+
+  .refresh-btn {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.25rem;
+    background: var(--color-accent);
+    border-radius: var(--radius-md);
+    color: var(--color-bg);
+    font-weight: 600;
+    font-size: 0.9rem;
+    transition: all 0.2s ease;
+  }
+
+  .refresh-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 20px rgba(0, 255, 136, 0.3);
+  }
+
+  .refresh-btn:active {
+    transform: translateY(0);
+  }
+
+  .refresh-icon {
+    width: 16px;
+    height: 16px;
+  }
+
+  .refresh-btn.loading .refresh-icon {
+    animation: spin 1s linear infinite;
+  }
+
+  @keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  .stats-grid {
+    display: none;
+  }
+
+  .cities-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1rem;
+  }
+
+  .city-card {
+    background: var(--color-bg-card);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    padding: 1.25rem;
+    transition: all 0.3s ease;
+    animation: fadeIn 0.4s ease-out both;
+  }
+
+  .city-card:hover {
+    border-color: var(--color-border-hover);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-card);
+  }
+
+  .city-card.hidden {
+    display: none;
+  }
+
+  .city-card.error {
+    border-color: rgba(255, 107, 53, 0.3);
+  }
+
+  .city-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 0.75rem;
+  }
+
+  .city-name-row {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .city-icon {
+    font-size: 1.1rem;
+  }
+
+  .city-name {
+    font-weight: 600;
+    font-size: 1.05rem;
+    color: var(--color-text);
+    line-height: 1.2;
+  }
+
+  .city-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.25rem;
+  }
+
+  .city-icao {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--color-text-dim);
+    background: var(--color-bg-elevated);
+    padding: 0.2rem 0.5rem;
+    border-radius: var(--radius-sm);
+  }
+
+  .city-time {
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--color-accent);
+  }
+
+  .city-temps {
+    margin-bottom: 0.5rem;
+  }
+
+  .temp-current {
+    display: flex;
+    align-items: baseline;
+    gap: 0.15rem;
+  }
+
+  .temp-value {
+    font-family: var(--font-mono);
+    font-size: 2.75rem;
+    font-weight: 700;
+    color: var(--color-text);
+    line-height: 1;
+  }
+
+  .temp-unit {
+    font-family: var(--font-mono);
+    font-size: 1.25rem;
+    font-weight: 500;
+    color: var(--color-text-muted);
+  }
+
+  .temp-alt {
+    font-family: var(--font-mono);
+    font-size: 1rem;
+    color: var(--color-text-dim);
+    margin-top: 0.15rem;
+    min-height: 1.2em;
+  }
+
+  .temp-range {
+    display: flex;
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+  }
+
+  .temp-high {
+    color: var(--color-hot);
+  }
+
+  .temp-low {
+    color: var(--color-cold);
+  }
+
+  .city-condition {
+    font-size: 0.85rem;
+    color: var(--color-text-muted);
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .city-details {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .detail-row {
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .detail {
+    font-size: 0.8rem;
+    color: var(--color-text-muted);
+    min-width: 45%;
+  }
+
+  @media (max-width: 768px) {
+    .dashboard {
+      padding: 1rem;
+    }
+
+    .region-label {
+      display: none;
+    }
+
+    .region-btn {
+      padding: 0.5rem 0.75rem;
+    }
+
+    .cities-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .temp-value {
+      font-size: 2.25rem;
+    }
+  }
+</style>
+
+<script>
+  const API_KEY = 'e1f10a1e78da46f5b10a1e78da96f525';
+  
+  interface WeatherData {
+    tempC: number;
+    tempF: number;
+    feelsLikeC: number;
+    feelsLikeF: number;
+    tempHighC: number;
+    tempHighF: number;
+    tempLowC: number;
+    tempLowF: number;
+    humidity: number;
+    windSpeed: number;
+    windGust: number | null;
+    windDir: string;
+    visibility: number;
+    precip: number;
+    cloudCover: number;
+    pressure: number;
+    uvIndex: number;
+    condition: string;
+    iconCode: number;
+    localTime: string;
+    success: boolean;
+    error?: string;
+  }
+
+  const timezones: Record<string, string> = {
+    'AMS': 'Europe/Amsterdam',
+    'ANK': 'Europe/Istanbul',
+    'ATL': 'America/New_York',
+    'AUS': 'America/Chicago',
+    'BEI': 'Asia/Shanghai',
+    'BUE': 'America/Argentina/Buenos_Aires',
+    'BUS': 'Asia/Seoul',
+    'CDU': 'Asia/Shanghai',
+    'CHI': 'America/Chicago',
+    'CHQ': 'Asia/Shanghai',
+    'DAL': 'America/Chicago',
+    'DEN': 'America/Denver',
+    'HEL': 'Europe/Helsinki',
+    'HKG': 'Asia/Hong_Kong',
+    'HOU': 'America/Chicago',
+    'IST': 'Europe/Istanbul',
+    'JKT': 'Asia/Jakarta',
+    'KUL': 'Asia/Kuala_Lumpur',
+    'LAX': 'America/Los_Angeles',
+    'LCK': 'Asia/Kolkata',
+    'LON': 'Europe/London',
+    'MAD': 'Europe/Madrid',
+    'MEX': 'America/Mexico_City',
+    'MIA': 'America/New_York',
+    'MIL': 'Europe/Rome',
+    'MOW': 'Europe/Moscow',
+    'MUC': 'Europe/Berlin',
+    'NYC': 'America/New_York',
+    'PAR': 'Europe/Paris',
+    'PTY': 'America/Panama',
+    'SAO': 'America/Sao_Paulo',
+    'SEA': 'America/Los_Angeles',
+    'SEL': 'Asia/Seoul',
+    'SFO': 'America/Los_Angeles',
+    'SHA': 'Asia/Shanghai',
+    'SHZ': 'Asia/Shanghai',
+    'SIN': 'Asia/Singapore',
+    'TAI': 'Asia/Taipei',
+    'TLV': 'Asia/Jerusalem',
+    'TOK': 'Asia/Tokyo',
+    'TOR': 'America/Toronto',
+    'WAW': 'Europe/Warsaw',
+    'WLG': 'Pacific/Auckland',
+    'WUH': 'Asia/Shanghai'
+  };
+
+  let currentRegion = 'all';
+  let searchTerm = '';
+
+  function getLocalTime(cityKey: string): string {
+    const tz = timezones[cityKey];
+    if (!tz) return '--:--';
+    try {
+      return new Date().toLocaleTimeString('en-GB', { 
+        timeZone: tz, 
+        hour: '2-digit', 
+        minute: '2-digit',
+        hour12: false 
+      });
+    } catch {
+      return '--:--';
+    }
+  }
+
+  function getWeatherIcon(iconCode: number | null): string {
+    if (!iconCode) return '🌡️';
+    if (iconCode <= 5 || iconCode === 32) return '☀️';
+    if (iconCode <= 8 || (iconCode >= 33 && iconCode <= 34)) return '⛅';
+    if (iconCode <= 12) return '🌧️';
+    if (iconCode <= 18) return '🌨️';
+    if (iconCode <= 26) return '🌫️';
+    if (iconCode <= 30) return '☁️';
+    if (iconCode >= 35 && iconCode <= 40) return '⛈️';
+    return '🌡️';
+  }
+
+  async function fetchCurrentWeather(lat: number, lon: number): Promise<Partial<WeatherData>> {
+    const url = `https://api.weather.com/v3/wx/observations/current?geocode=${lat},${lon}&format=json&units=m&language=en-US&apiKey=${API_KEY}`;
+    
+    try {
+      const response = await fetch(url);
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const data = await response.json();
+      
+      return {
+        tempC: Math.round(data.temperature ?? 0),
+        tempF: Math.round((data.temperature ?? 0) * 9/5 + 32),
+        feelsLikeC: Math.round(data.temperatureFeelsLike ?? data.temperature ?? 0),
+        feelsLikeF: Math.round((data.temperatureFeelsLike ?? data.temperature ?? 0) * 9/5 + 32),
+        humidity: data.relativeHumidity ?? 0,
+        windSpeed: Math.round(data.windSpeed ?? 0),
+        windGust: data.windGust ? Math.round(data.windGust) : null,
+        windDir: data.windDirectionCardinal ?? '--',
+        visibility: Math.round(data.visibility ?? 0),
+        precip: data.precip1Hour ?? 0,
+        cloudCover: data.cloudCover ?? 0,
+        pressure: Math.round(data.pressureAltimeter ?? data.pressureMeanSeaLevel ?? 0),
+        uvIndex: data.uvIndex ?? 0,
+        condition: data.wxPhraseLong ?? data.wxPhraseShort ?? 'Unknown',
+        iconCode: data.iconCode ?? 0
+      };
+    } catch (e: any) {
+      console.error('Current weather error:', e);
+      return {};
+    }
+  }
+
+  async function fetchDailyForecast(lat: number, lon: number): Promise<Partial<WeatherData>> {
+    const url = `https://api.weather.com/v3/wx/forecast/daily/5day?geocode=${lat},${lon}&format=json&units=m&language=en-US&apiKey=${API_KEY}`;
+    
+    try {
+      const response = await fetch(url);
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const data = await response.json();
+      
+      const highC = data.temperatureMax?.[0] ?? data.calendarDayTemperatureMax?.[0] ?? 0;
+      const lowC = data.temperatureMin?.[0] ?? data.calendarDayTemperatureMin?.[0] ?? 0;
+      
+      return {
+        tempHighC: Math.round(highC),
+        tempHighF: Math.round(highC * 9/5 + 32),
+        tempLowC: Math.round(lowC),
+        tempLowF: Math.round(lowC * 9/5 + 32)
+      };
+    } catch (e: any) {
+      console.error('Forecast error:', e);
+      return {};
+    }
+  }
+
+  async function fetchWeatherForCity(lat: number, lon: number, key: string): Promise<WeatherData> {
+    try {
+      const [current, forecast] = await Promise.all([
+        fetchCurrentWeather(lat, lon),
+        fetchDailyForecast(lat, lon)
+      ]);
+      
+      return {
+        tempC: current.tempC ?? 0,
+        tempF: current.tempF ?? 0,
+        feelsLikeC: current.feelsLikeC ?? 0,
+        feelsLikeF: current.feelsLikeF ?? 0,
+        tempHighC: forecast.tempHighC ?? 0,
+        tempHighF: forecast.tempHighF ?? 0,
+        tempLowC: forecast.tempLowC ?? 0,
+        tempLowF: forecast.tempLowF ?? 0,
+        humidity: current.humidity ?? 0,
+        windSpeed: current.windSpeed ?? 0,
+        windGust: current.windGust ?? null,
+        windDir: current.windDir ?? '--',
+        visibility: current.visibility ?? 0,
+        precip: current.precip ?? 0,
+        cloudCover: current.cloudCover ?? 0,
+        pressure: current.pressure ?? 0,
+        uvIndex: current.uvIndex ?? 0,
+        condition: current.condition ?? 'Unknown',
+        iconCode: current.iconCode ?? 0,
+        localTime: getLocalTime(key),
+        success: true
+      };
+    } catch (e: any) {
+      return {
+        tempC: 0, tempF: 0, feelsLikeC: 0, feelsLikeF: 0,
+        tempHighC: 0, tempHighF: 0, tempLowC: 0, tempLowF: 0,
+        humidity: 0, windSpeed: 0, windGust: null, windDir: '--',
+        visibility: 0, precip: 0, cloudCover: 0, pressure: 0,
+        uvIndex: 0, condition: 'Error', iconCode: 0, localTime: '--:--',
+        success: false, error: e.message
+      };
+    }
+  }
+
+  function updateCityCard(card: HTMLElement, data: WeatherData, isUSA: boolean, cityKey: string) {
+    const iconEl = card.querySelector('.city-icon') as HTMLElement;
+    const timeEl = card.querySelector('.city-time') as HTMLElement;
+    const tempValueEl = card.querySelector('.temp-value') as HTMLElement;
+    const tempUnitEl = card.querySelector('.temp-unit') as HTMLElement;
+    const tempAltEl = card.querySelector('.temp-alt') as HTMLElement;
+    const tempHighEl = card.querySelector('.temp-high') as HTMLElement;
+    const tempLowEl = card.querySelector('.temp-low') as HTMLElement;
+    const conditionEl = card.querySelector('.city-condition') as HTMLElement;
+    const detailRows = card.querySelectorAll('.detail-row');
+
+    if (!data.success) {
+      card.classList.add('error');
+      conditionEl.textContent = `Error: ${data.error}`;
+      return;
+    }
+
+    card.classList.remove('error');
+    
+    iconEl.textContent = getWeatherIcon(data.iconCode);
+    timeEl.textContent = data.localTime;
+    
+    if (isUSA) {
+      tempValueEl.textContent = `${data.tempF}`;
+      tempUnitEl.textContent = '°F';
+      tempAltEl.textContent = `${data.tempC}°C`;
+      tempHighEl.textContent = `H: ${data.tempHighF}°F (${data.tempHighC}°C)`;
+      tempLowEl.textContent = `L: ${data.tempLowF}°F (${data.tempLowC}°C)`;
+      
+      // Feels like row
+      (detailRows[0]?.querySelector('.detail:first-child') as HTMLElement).textContent = `🌡️ ${data.feelsLikeF}°F (${data.feelsLikeC}°C)`;
+    } else {
+      tempValueEl.textContent = `${data.tempC}`;
+      tempUnitEl.textContent = '°C';
+      tempAltEl.textContent = '';
+      tempHighEl.textContent = `H: ${data.tempHighC}°C`;
+      tempLowEl.textContent = `L: ${data.tempLowC}°C`;
+      
+      // Feels like row
+      (detailRows[0]?.querySelector('.detail:first-child') as HTMLElement).textContent = `🌡️ ${data.feelsLikeC}°C`;
+    }
+    
+    conditionEl.textContent = data.condition;
+    
+    // Update all detail rows
+    // Row 0: Feels like, Humidity
+    (detailRows[0]?.querySelector('.detail:last-child') as HTMLElement).textContent = `💧 ${data.humidity}%`;
+    
+    // Row 1: Wind, Wind direction
+    (detailRows[1]?.querySelector('.detail:first-child') as HTMLElement).textContent = `💨 ${data.windSpeed} km/h`;
+    (detailRows[1]?.querySelector('.detail:last-child') as HTMLElement).textContent = `🧭 ${data.windDir}`;
+    
+    // Row 2: Gusts, Visibility
+    (detailRows[2]?.querySelector('.detail:first-child') as HTMLElement).textContent = `🌬️ ${data.windGust ?? '--'} km/h`;
+    (detailRows[2]?.querySelector('.detail:last-child') as HTMLElement).textContent = `👁️ ${data.visibility} km`;
+    
+    // Row 3: Precipitation, Cloud cover
+    (detailRows[3]?.querySelector('.detail:first-child') as HTMLElement).textContent = `🌧️ ${data.precip} mm`;
+    (detailRows[3]?.querySelector('.detail:last-child') as HTMLElement).textContent = `☁️ ${data.cloudCover}%`;
+    
+    // Row 4: Pressure, UV Index
+    (detailRows[4]?.querySelector('.detail:first-child') as HTMLElement).textContent = `🔽 ${data.pressure} hPa`;
+    (detailRows[4]?.querySelector('.detail:last-child') as HTMLElement).textContent = `🌅 ${data.uvIndex}`;
+  }
+
+  function filterCities() {
+    const cards = document.querySelectorAll('.city-card') as NodeListOf<HTMLElement>;
+    
+    cards.forEach(card => {
+      const region = card.dataset.region;
+      const cityName = card.dataset.city || '';
+      
+      const matchesRegion = currentRegion === 'all' || region === currentRegion;
+      const matchesSearch = cityName.includes(searchTerm.toLowerCase());
+      
+      if (matchesRegion && matchesSearch) {
+        card.classList.remove('hidden');
+      } else {
+        card.classList.add('hidden');
+      }
+    });
+  }
+
+  async function fetchAllWeather() {
+    const refreshBtn = document.getElementById('refreshBtn') as HTMLElement;
+    refreshBtn.classList.add('loading');
+
+    const cards = document.querySelectorAll('.city-card') as NodeListOf<HTMLElement>;
+    const batchSize = 6;
+    const cardArray = Array.from(cards);
+
+    for (let i = 0; i < cardArray.length; i += batchSize) {
+      const batch = cardArray.slice(i, i + batchSize);
+      
+      await Promise.all(batch.map(async (card) => {
+        const lat = parseFloat(card.dataset.lat!);
+        const lon = parseFloat(card.dataset.lon!);
+        const key = card.dataset.key!;
+        const isUSA = card.dataset.usa === 'true';
+
+        const data = await fetchWeatherForCity(lat, lon, key);
+        updateCityCard(card, data, isUSA, key);
+      }));
+      
+      if (i + batchSize < cardArray.length) {
+        await new Promise(r => setTimeout(r, 150));
+      }
+    }
+
+    refreshBtn.classList.remove('loading');
+  }
+
+  // Update local times every minute
+  function updateAllTimes() {
+    const cards = document.querySelectorAll('.city-card') as NodeListOf<HTMLElement>;
+    cards.forEach(card => {
+      const key = card.dataset.key!;
+      const timeEl = card.querySelector('.city-time') as HTMLElement;
+      if (timeEl) {
+        timeEl.textContent = getLocalTime(key);
+      }
+    });
+  }
+
+  // Event listeners
+  document.getElementById('search')?.addEventListener('input', (e) => {
+    searchTerm = (e.target as HTMLInputElement).value;
+    filterCities();
+  });
+
+  document.querySelectorAll('.region-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.region-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentRegion = (btn as HTMLElement).dataset.region || 'all';
+      filterCities();
+    });
+  });
+
+  document.getElementById('refreshBtn')?.addEventListener('click', fetchAllWeather);
+
+  // Initial load
+  fetchAllWeather();
+  
+  // Update times every minute
+  setInterval(updateAllTimes, 60000);
+  
+  // Auto-refresh weather every 5 minutes
+  setInterval(fetchAllWeather, 300000);
+</script>
